@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vocabulary Trainer</title>
+<style>
+:root{--bg:#FAFAFA;--card:#fff;--tx:#111827;--mu:#6B7280;--bd:#E5E7EB;--pr:#2563EB;--prt:#fff;--ok:#16A34A;--no:#DC2626;--soft:#F3F4F6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=dark]{--bg:#0F1115;--card:#181B20;--tx:#F3F4F6;--mu:#9CA3AF;--bd:#2A2F3A;--pr:#60A5FA;--prt:#0F1115;--ok:#4ADE80;--no:#F87171;--soft:#20242B;color-scheme:dark}
+*{box-sizing:border-box}html,body{background:var(--bg)}
+body{margin:0;color:var(--tx);font:16px/1.5 Inter,-apple-system,BlinkMacSystemFont,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:16px}
+h1{font-size:20px;margin:0;letter-spacing:-.01em}
+nav,.row{display:flex;gap:8px;flex-wrap:wrap}.row{margin-top:14px}
+.btn{font:inherit;font-weight:600;font-size:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:9px 16px;border-radius:999px;cursor:pointer}
+.btn:hover{border-color:var(--pr)}.btn.on,.btn.pri{background:var(--pr);color:var(--prt);border-color:var(--pr)}
+.btn:disabled{opacity:.5;cursor:default}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:20px;margin-bottom:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.grid .card{margin:0}
+.mode{display:block;width:100%;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.mode:hover{border-color:var(--pr)}.mode b{display:block;font-size:16px}.mode span{color:var(--mu);font-size:14px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--mu)}
+.tag.Mastered{color:var(--ok)}.tag.Struggling{color:var(--no)}
+.mu{color:var(--mu)}.meta{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;align-items:center;font-size:14px;color:var(--mu);margin-bottom:10px}
+.bar{height:6px;border-radius:999px;background:var(--soft);margin-bottom:18px;overflow:hidden}.bar i{display:block;height:100%;background:var(--pr)}
+.q{font-size:20px;margin:0 0 16px}
+input{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)}
+input:focus{outline:2px solid var(--pr);outline-offset:1px}
+input[type=checkbox]{width:auto;margin-right:6px}.sw{font-size:14px;color:var(--mu);display:block;margin-bottom:10px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}.opt{border-radius:12px;padding:14px}
+.opt.ok{border-color:var(--ok);color:var(--ok)}.opt.no{border-color:var(--no);color:var(--no)}
+.fb{border-radius:12px;padding:12px 14px;margin:14px 0 0;border:1px solid var(--bd)}
+.fb.ok{border-color:var(--ok)}.fb.no{border-color:var(--no)}.fb>b{color:var(--no)}.fb.ok>b{color:var(--ok)}
+.fb ul{margin:8px 0 0;padding-left:18px}
+.fc{text-align:center;min-height:230px;display:flex;flex-direction:column;justify-content:center;gap:10px}
+.big{font-size:30px;font-weight:700;line-height:1.25}.big.sec{color:var(--pr)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:12px}
+.tiles .card{margin:0}.tiles b{display:block;font-size:26px}
+.scroll{overflow-x:auto}.tbl{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);vertical-align:top}
+.li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--bd)}
+.vw{border-bottom:2px dotted var(--pr);cursor:pointer}.vw:hover{background:var(--soft)}
+#pop{position:fixed;z-index:50;width:min(340px,calc(100vw - 24px));background:var(--card);color:var(--tx);border:2px solid var(--bd);border-bottom-width:5px;border-radius:18px;padding:14px 16px;box-shadow:0 8px 28px rgba(0,0,0,.18);display:none}
+#pop .ph{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}#pop .ph b{font-size:19px}
+.spk{width:38px;height:38px;border-radius:12px;border:2px solid var(--pr);border-bottom-width:4px;background:var(--soft);color:var(--pr);cursor:pointer;display:grid;place-items:center;padding:0}
+.spk:active{transform:translateY(2px);border-bottom-width:2px}.spk svg{width:20px;height:20px;fill:currentColor}
+#pop p{margin:6px 0}#pop .pd{font-size:16px}#pop .ex{font-style:italic;color:var(--mu);font-size:14px}
+#pop a{color:var(--pr);font-size:13px;font-weight:600;text-decoration:none}
+@media(max-width:520px){.opts{grid-template-columns:1fr}.big{font-size:24px}}
+</style></head><body>
+<div class="wrap"><header><h1>Vocabulary Trainer</h1><nav id="nav"></nav></header><main id="app"></main></div>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<script>
+const W=(id,en,de,pos,category,cloze,cloze_answer,forms,form_sentence,form_answer,synonyms,antonyms)=>({id,en,de,pos,category,cloze,cloze_answer,forms,form_sentence,form_answer,synonyms,antonyms});
+const VOCAB_DATA=[
+W(1,"to kneel (down) | knelt (down) | knelt (down) (irr)",["(sich hin)knien"],"verb","Everyday Life","She ___ down to tie her shoe.","knelt",null,null,null,["crouch","bow down"],["stand"]),
+W(2,"heartfelt",["aufrichtig","tief (empfunden)"],"adjective","Emotions & Character","He offered a ___ apology to everyone.","heartfelt",null,null,null,["sincere","genuine"],["insincere"]),
+W(3,"to spawn",["hervorbringen","erzeugen","ablegen"],"verb","Science & Nature","The film ___ three sequels.","spawned",null,null,null,["generate","produce"],[]),
+W(4,"sb is rumoured to be sth",["jd soll Gerüchten zufolge etw sein"],"phrase","Communication","The actor is ___ to be the next Bond.","rumoured",{base:"rumour",noun:"rumour",verb:"to rumour",adj:"rumoured"},"It is ___ that the school will close.","rumoured",["reputed","alleged"],[]),
+W(5,"to avert",["abwenden","verhindern","abwehren"],"verb","Society & Politics","Quick action ___ a disaster.","averted",null,null,null,["prevent","avoid"],["cause"]),
+W(6,"to marginalize",["an den Rand drängen"],"verb","Society & Politics","Minorities are often ___ in society.","marginalized",{base:"marginalize",noun:"marginalization",adj:"marginal"},"The ___ of small groups must stop.","marginalization",["sideline","exclude"],["include","integrate"]),
+W(7,"considering sth",["wenn man etw bedenkt"],"phrase","Communication","___ the weather, the trip went well.","Considering",{base:"consider",noun:"consideration",adj:"considerate"},"She is very ___ towards her neighbours.","considerate",["given","in view of"],[]),
+W(8,"above all",["vor allem"],"phrase","Communication","___, he wants to be honest.","Above all",null,null,null,["most importantly","especially"],[]),
+W(9,"compelling",["zwingend","fesselnd","überzeugend"],"adjective","Emotions & Character","She gave a ___ argument for change.","compelling",{base:"compel",verb:"compel",adj:"compelling"},"I felt ___ to tell the truth.","compelled",["convincing","persuasive"],["unconvincing","weak"]),
+W(10,"as opposed to",["im Gegensatz zu"],"phrase","Communication","I prefer tea, ___ coffee.","as opposed to",null,null,null,["in contrast to","unlike"],["like"]),
+W(11,"anxiety",["Sorge","Angst"],"noun","Emotions & Character","Exams cause a lot of ___ for students.","anxiety",{base:"anxiety",noun:"anxiety",adj:"anxious"},"She felt ___ before the test.","anxious",["worry","fear"],["calm","confidence"]),
+W(12,"to maintain",["behaupten","(bei)behalten","aufrechterhalten"],"verb","Communication","She ___ that she was innocent.","maintained",{base:"maintain",verb:"maintain",noun:"maintenance"},"Regular ___ keeps the machine running.","maintenance",["claim","keep up"],["abandon","deny"]),
+W(13,"to assert",["beteuern","einfordern","bestehen"],"verb","Communication","He ___ his right to speak.","asserted",{base:"assert",verb:"assert",noun:"assertion",adj:"assertive"},"She is confident and ___.","assertive",["declare","insist"],["deny"]),
+W(14,"to resemble",["ähneln"],"verb","Science & Nature","The twins closely ___ each other.","resemble",{base:"resemble",verb:"resemble",noun:"resemblance"},"There is a strong ___ between them.","resemblance",["look like","mirror"],["differ from"]),
+W(15,"cyberbullying (no pl)",["Cybermobbing"],"noun","Society & Politics","___ can seriously harm young people.","Cyberbullying",{base:"bully",noun:"bullying",verb:"to bully"},"He was ___ online by classmates.","bullied",["online harassment"],[]),
+W(16,"scab",["Kruste","Schorf","Grind"],"noun","Everyday Life","A ___ formed over the cut.","scab",null,null,null,["crust"],[]),
+W(17,"radiator",["Heizkörper"],"noun","Everyday Life","Turn on the ___, it is cold.","radiator",{base:"radiate",verb:"radiate",noun:"radiator",adj:"radiant"},"She was ___ with joy.","radiant",["heater"],[]),
+W(18,"to seep",["(durch)sickern"],"verb","Science & Nature","Water began to ___ through the wall.","seep",null,null,null,["leak","trickle"],[]),
+W(19,"to plot",["sich verschwören"],"verb","Society & Politics","They ___ against the king.","plotted",null,null,null,["conspire","scheme"],[]),
+W(20,"to acquire",["erwerben","annehmen"],"verb","Work & Economy","She ___ a new skill at school.","acquired",{base:"acquire",verb:"acquire",noun:"acquisition"},"The ___ of the firm cost millions.","acquisition",["obtain","gain"],["lose","sell"]),
+W(21,"to assign",["zuweisen","übertragen","belegen"],"verb","Work & Economy","The teacher ___ homework to everyone.","assigned",{base:"assign",verb:"assign",noun:"assignment"},"Please finish your ___ by Friday.","assignment",["allocate","allot"],["withdraw"]),
+W(22,"to expedite",["beschleunigen","schnell erledigen"],"verb","Work & Economy","We must ___ the delivery.","expedite",null,null,null,["speed up","accelerate"],["delay","hinder"]),
+W(23,"assembly line",["Fließband"],"noun","Work & Economy","Cars are built on an ___.","assembly line",{base:"assemble",verb:"assemble",noun:"assembly"},"The ___ of the engine takes an hour.","assembly",["production line"],[]),
+W(24,"to associate",["in Verbindung bringen","sich anschließen"],"verb","Science & Nature","People ___ summer with holidays.","associate",{base:"associate",verb:"associate",noun:"association"},"He joined a sports ___.","association",["connect","link"],["separate","dissociate"]),
+W(25,"to alert sb to sth",["jdn auf etw aufmerksam machen","jdn vor etw warnen"],"verb","Society & Politics","The alarm ___ us to the danger.","alerted",{base:"alert",verb:"alert",noun:"alertness",adj:"alert"},"Her ___ saved us all.","alertness",["warn","notify"],[])
+];
+
+/* Oxford Advanced Learner's Dictionary senses (condensed). id:[definition, accepted key words (stems; ANY one passes)] */
+const DEFS={
+1:["to be in or move into a position where your body is supported on your knee or knees",["knee","ground","floor","bend"]],
+2:["showing strong feelings that are sincere",["sincer","genuin","deep","honest","strong feeling","strong emotion"]],
+3:["to cause something to develop or be produced; (of fish, frogs, etc.) to lay eggs",["produc","cause","creat","generat","egg","give rise","result in","lead to","develop"]],
+4:["said by many people to be true or to exist, although this has not been proved",["said","told","reported","unconfirmed","not proved","unproven","not confirmed","not certain","gossip","people say","believed","heard"]],
+5:["to prevent something bad from happening; (avert your eyes/gaze) to turn away so you do not have to look",["prevent","stop","avoid","turn away","look away","looking away","keep from"]],
+6:["to make somebody feel as if they are not important and cannot influence decisions or events",["not important","unimportant","exclude","ignor","powerless","influence","sideline","outside","edge","insignificant","isolat","left out"]],
+7:["taking something into account; when you think about something",["account","think about","thinking about","given","in view","bearing in mind","bear in mind","regard","because of","when you consider"]],
+8:["most importantly; more than anything else",["important","mainly","especially","primarily","chiefly","principal","first and foremost","most of all","more than anything","above everything"]],
+9:["that makes you pay attention or makes you feel you must do something; very convincing",["convinc","persuasi","interesting","attention","gripping","fascinat","force","must","irresistible","strong","powerful"]],
+10:["used to make a contrast between two things",["contrast","differ","compar","rather than","instead of","unlike","opposite","versus"]],
+11:["the state of feeling nervous or worried that something bad is going to happen",["nervous","worr","fear","uneas","stress","concern","afraid","apprehens","something bad"]],
+12:["to make something continue at the same level; to say that something is true even though others may not believe it; to keep something in good condition",["continu","keep","same level","claim","insist","say","state","preserve","good condition","repair","hold"]],
+13:["to state clearly and firmly that something is true; to behave in a confident way so that people listen to you",["state","firm","confident","claim","declare","insist","clearly","forceful","strongly","say","announce"]],
+14:["to look like or be similar to another person or thing",["look like","similar","alike","same as","looks like","comparable","like"]],
+15:["the use of electronic communication to bully a person, especially by sending threatening or frightening messages",["online","internet","electronic","harass","intimidat","threat","messag","social media","digital","frighten","phone"]],
+16:["a hard layer of dried blood that forms over a cut or wound as it heals",["dried","dry","blood","crust","cut","wound","hard","layer","skin","heal","sore"]],
+17:["a metal device, usually fixed to a wall, filled with hot water or steam, used for heating a room; a device that cools a car engine",["heat","warm","wall","metal","room","pipe","hot water","cool","engine"]],
+18:["(of a liquid) to flow slowly and in small amounts through something",["liquid","flow","slow","leak","trickle","drip","ooze","escape","through","small amount","gradual","water"]],
+19:["to plan secretly to do something that is wrong or illegal",["plan","secret","scheme","conspir","illegal","wrong","harm","bad"]],
+20:["to gain something by your own efforts, ability or behaviour; to buy or obtain something",["get","gain","obtain","buy","purchas","learn","effort","ability","receiv","own","come to have","skill"]],
+21:["to give something to somebody for them to use or to do, for example a job or a task",["give","allocat","job","task","duty","work","responsib","appoint","designat","allot","hand"]],
+22:["to make a process happen more quickly",["speed","faster","quick","hasten","hurry","accelerat","process","progress","sooner","rush"]],
+23:["a line of workers and machines in a factory, along which a product passes to be built in stages",["factory","production","conveyor","machine","worker","manufactur","parts","stages","built","build","car","product"]],
+24:["to connect people or things in your mind; to be involved with a group or person",["connect","link","relat","mind","together","join","think of","think about","involve","friend","partner","companion"]],
+25:["to warn somebody about a possible danger or problem; to make somebody aware of something",["warn","danger","problem","notify","tell","inform","aware","attention","signal","let know","risk"]]};
+
+/* ---------- helpers & storage ---------- */
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let P=ld('vt_prog',{}),TH=ld('vt_theme','light');
+const gp=id=>P[id]||{correct:0,wrong:0,streak:0,weight:1};
+const rec=(id,ok)=>{const p=P[id]=Object.assign({},gp(id));if(ok){p.correct++;p.streak++;p.weight=Math.max(.3,p.weight*.7)}else{p.wrong++;p.streak=0;p.weight=Math.min(10,p.weight+2)}sv('vt_prog',P)};
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?,;]+$/,'').replace(/^to /,'');
+const lev=(a,b)=>{const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i];for(let j=1;j<=n;j++)d[i][j]=i?0:j}
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]==b[j-1]?0:1));if(i>1&&j>1&&a[i-1]==b[j-2]&&a[i-2]==b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]};
+/* typo tolerance: 0 typos for words <=4 letters, 1 for 5-8, 2 for 9+ (max 1 in Word Forms).
+   Never accepts a different inflection (e.g. "acquire" for "acquired") or another form of the same word. */
+const fuzzy=(g,a,cap)=>{const L=Math.max(g.length,a.length),lim=Math.min(L<=4?0:L<=8?1:2,cap);return lim>0&&!a.startsWith(g)&&!g.startsWith(a)&&lev(g,a)<=lim};
+const chk=(q,given)=>{const g=norm(given);if(!g)return{ok:false};if(q.a.some(a=>norm(a)==g))return{ok:true};
+ const f=q.w.forms?Object.values(q.w.forms).filter(Boolean).map(norm):[];if(f.includes(g))return{ok:false};
+ const t=q.a.find(a=>fuzzy(g,norm(a),q.mode=='Word Forms'?1:2));return t?{ok:true,typo:t}:{ok:false}};
+const dchk=(given,w)=>{const t=given.toLowerCase().replace(/[^a-zäöüß' -]+/g,' ').split(/\s+/).filter(Boolean),txt=' '+t.join(' ')+' ';
+ const hits=DEFS[w.id][1].filter(k=>k.includes(' ')?txt.includes(' '+k)||txt.includes(k):t.some(x=>x.startsWith(k)||(k.length>=6&&lev(x.slice(0,k.length),k)<=1)||(k.length>=5&&x.length>=5&&lev(x,k)<=1)));
+ return{ok:hits.length>0,hits}};
+const cleanEn=w=>w.en.split('|')[0].replace(/\(irr\)/,'').trim();
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const wpick=(n,pool)=>{pool=[...pool];const r=[];while(r.length<n&&pool.length){let x=Math.random()*pool.reduce((s,w)=>s+gp(w.id).weight,0),i=0;for(;i<pool.length-1;i++){x-=gp(pool[i].id).weight;if(x<=0)break}r.push(pool.splice(i,1)[0])}return r};
+const byId={};VOCAB_DATA.forEach(w=>byId[w.id]=w);
+const CATS=[...new Set(VOCAB_DATA.map(w=>w.category))];
+const status=id=>{const p=gp(id),n=p.correct+p.wrong;if(!n)return['New',0];const a=p.correct/n;return[p.streak>=3&&a>=.7?'Mastered':a<.6?'Struggling':'Learning',Math.round(a*100)]};
+const filled=w=>w.cloze.replace('___',w.cloze_answer);
+
+/* ---------- question builders ---------- */
+const qC=w=>({id:w.id,mode:'Cloze',p:esc(w.cloze),hint:w.de.join(' / '),a:[w.cloze_answer],w});
+const qF=w=>w.forms&&{id:w.id,mode:'Word Forms',p:esc(w.form_sentence)+' <b data-nolink>('+esc(w.forms.base.toUpperCase())+')</b>',a:[w.form_answer],w};
+const qS=w=>{const o=[];if(w.synonyms.length)o.push(['s','Give a <b>synonym</b> for']);if(w.antonyms.length)o.push(['a','Give an <b>opposite</b> of']);if(!o.length)return null;const[t,l]=o[Math.random()*o.length|0];return{id:w.id,mode:'Synonyms & Antonyms',p:l+' <b>'+esc(w.en)+'</b>',a:t=='s'?w.synonyms:w.antonyms,w}};
+const qO=w=>{const ok=CATS.filter(c=>c!==w.category&&VOCAB_DATA.filter(x=>x.category===c).length>=3);if(!ok.length)return null;const c=ok[Math.random()*ok.length|0];return{id:w.id,mode:'Odd One Out',odd:shuf([...shuf(VOCAB_DATA.filter(x=>x.category===c)).slice(0,3),w]),imp:w.id,w}};
+const qD=w=>DEFS[w.id]&&{id:w.id,mode:'Definition',def:1,p:'Define: <b data-nolink>'+esc(cleanEn(w))+'</b> <span class="mu">('+w.pos+')</span>',hint:w.de.join(' / '),a:[DEFS[w.id][0]],w};
+const B={cloze:qC,forms:qF,syn:qS,odd:qO,def:qD};
+const MODES=[['fc','Karteikärtchen','Spaced-repetition flashcards'],['cloze','Cloze Sentences','Fill in the blank'],['odd','Odd One Out','Spot the word from another category'],['syn','Synonyms & Antonyms','Type a synonym or an opposite'],['forms','Word Forms','Derive the right word form'],['def','Definitions','Explain the word, checked against Oxford key words'],['mixed','Mixed Class Test','15 questions, all modes, weak words first']];
+
+/* ---------- state & render ---------- */
+let S={view:'home',q:'',cat:'All',k:null,msg:'',rc:0};
+function render(){S.k=null;document.documentElement.dataset.theme=TH;
+ $('#nav').innerHTML=[['home','Practice'],['words','All Words'],['stats','Stats']].map(([v,l])=>`<button class="btn ${S.view==v||(v=='home'&&['quiz','fc'].includes(S.view))?'on':''}" data-a="go" data-v="${v}">${l}</button>`).join('')+`<button class="btn" data-a="theme">${TH=='dark'?'Light mode':'Dark mode'}</button>`;
+ ({home,words,stats,quiz,fc})[S.view]()}
+function home(){app.innerHTML=`<div class="grid">${MODES.map(m=>`<button class="card mode" data-a="start" data-m="${m[0]}"><b>${m[1]}</b><span>${m[2]}</span></button>`).join('')}</div><p class="mu">${VOCAB_DATA.length} words · Tap a dotted word for its Oxford definition and pronunciation · Space reveals a card · 1 / 2 rate it · Enter submits or continues</p>`}
+
+/* flashcards */
+function startFC(pool){S.fc={q:wpick(pool.length,pool).map(w=>w.id),shown:false,rev:false,n:0};S.view='fc';render()}
+function fc(){const F=S.fc,w=byId[F.q[0]];
+ if(!w){app.innerHTML=`<div class="card"><p class="q">Session complete</p><p class="mu">${F.n} cards reviewed.</p><button class="btn pri" data-a="go" data-v="home">Back to practice</button></div>`;return}
+ const fr=F.rev?w.de.join(' / '):w.en,bk=F.rev?w.en:w.de.join(' / ');
+ const fm=w.forms?Object.entries(w.forms).filter(e=>e[1]).map(e=>e[0]+': '+esc(e[1])).join(' · '):'';
+ app.innerHTML=`<div class="card fc"><div class="meta"><span>${F.q.length} left</span><span class="tag">${w.pos}</span></div><div class="big">${esc(fr)}</div>${F.shown?`<div class="big sec">${esc(bk)}</div><div class="mu">${esc(filled(w))}</div>${fm?`<div class="mu">${fm}</div>`:''}`:''}</div>
+ <div class="row">${F.shown?`<button class="btn" data-a="rate" data-ok="0">Wrong / Again (1)</button><button class="btn pri" data-a="rate" data-ok="1">Correct / Got it (2)</button>`:`<button class="btn pri" data-a="reveal">Reveal (Space)</button>`}<button class="btn" data-a="dir">${F.rev?'German → English':'English → German'}</button><button class="btn" data-a="go" data-v="home">End</button></div>`;
+ S.k=e=>{if(e.key==' '||e.key=='Enter'){e.preventDefault();if(!F.shown)act.reveal({})}else if(F.shown&&e.key=='1')act.rate({ok:'0'});else if(F.shown&&e.key=='2')act.rate({ok:'1'})}}
+
+/* quizzes */
+function startQuiz(m){const test=m=='mixed',pool=B[m]?VOCAB_DATA.filter(w=>B[m](w)):VOCAB_DATA,ks=Object.keys(B);
+ S.qs=wpick(test?15:10,pool).map(w=>(B[m]||B[ks[Math.random()*ks.length|0]])(w)||qC(w));
+ S.m=m;S.title=test?'Mixed Class Test':MODES.find(x=>x[0]==m)[1];S.i=0;S.res=[];S.fb=null;S.hint=false;S.view='quiz';render()}
+function quiz(){const q=S.qs[S.i];if(!q)return done();const fb=S.fb;let h=`<div class="card"><div class="meta"><span>${esc(S.title)} · ${S.i+1} / ${S.qs.length}</span><span class="tag">${q.mode}</span></div><div class="bar"><i style="width:${S.i/S.qs.length*100}%"></i></div>`;
+ if(q.odd){h+=`<p class="q">Which word does <b>not</b> belong with the others?</p><div class="opts">${q.odd.map((x,i)=>`<button class="btn opt ${fb?(x.id==q.imp?'ok':x.id==fb.pick?'no':''):''}" data-a="pick" data-id="${x.id}" ${fb?'disabled':''}>${i+1}. ${esc(x.en)}</button>`).join('')}</div>`;
+  if(fb)h+=`<div class="fb ${fb.ok?'ok':'no'}"><b>${fb.ok?'Correct':'Not quite'}</b> · odd one out: ${esc(q.w.en)} (${esc(q.w.category)})<ul>${q.odd.map(x=>`<li>${esc(x.en)} = ${esc(x.de.join(' / '))} <span class="mu">· ${esc(x.category)}</span></li>`).join('')}</ul></div>`}
+ else{h+=`<p class="q">${q.p}</p>`;
+  if(q.hint)h+=`<label class="sw"><input type="checkbox" id="hint" ${S.hint?'checked':''}>Show German hint</label><p class="mu" id="hp" ${S.hint?'':'hidden'}>${esc(q.hint)}</p>`;
+  h+=`<input id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.def?'Write a short definition in your own words':'Type your answer'}" ${fb?'disabled value="'+esc(fb.given)+'"':''}>`;
+  if(fb)h+=`<div class="fb ${fb.ok?'ok':'no'}"><b>${fb.ok?'Correct':'Not quite'}</b>${fb.ok?'':(q.def?' · Oxford: ':' · Answer: ')+esc(q.a.join(' / '))}${fb.note?'<div>'+esc(fb.note)+'</div>':''}${fb.ok&&q.def?'<div class="mu">Oxford: '+esc(q.a[0])+'</div>':''}<div class="mu">${esc(filled(q.w))}</div><div class="mu">${esc(q.w.en)} = ${esc(q.w.de.join(' / '))}</div></div>`}
+ h+=`<div class="row">${fb?`<button class="btn pri" data-a="next">${S.i+1==S.qs.length?'Finish':'Next'} (Enter)</button>`:q.odd?'':`<button class="btn pri" data-a="check">Check (Enter)</button>`}<button class="btn" data-a="go" data-v="home">Quit</button></div></div>`;
+ app.innerHTML=h;const a=$('#ans');if(a&&!fb)a.focus();
+ S.k=e=>{if(e.key=='Enter'){e.preventDefault();fb?act.next():q.odd||act.check()}else if(q.odd&&!fb&&/^[1-4]$/.test(e.key))submit(q.odd[e.key-1].id)}}
+function submit(pick){const q=S.qs[S.i];let ok,given,r,note='';
+ if(q.odd){ok=pick==q.imp;given=byId[pick].en}else{given=$('#ans').value;r=q.def?dchk(given,q.w):chk(q,given);ok=r.ok;
+  note=r.typo?'Accepted despite a small typo. Correct spelling: '+r.typo:r.hits&&r.hits.length?'Matched key word'+(r.hits.length>1?'s':'')+': '+r.hits.join(', '):''}
+ rec(q.id,ok);S.res.push({q,ok,given});S.fb={ok,given,pick,note};quiz()}
+function done(){const r=S.res,ok=r.filter(x=>x.ok).length,bad=r.filter(x=>!x.ok);
+ app.innerHTML=`<div class="card"><div class="meta"><span>${esc(S.title)}</span></div><div class="big" style="font-size:44px">${Math.round(ok/r.length*100)}%</div><p class="mu">${ok} of ${r.length} correct</p>
+ ${bad.length?`<div class="scroll"><table class="tbl"><tr><th>Question</th><th>Your answer</th><th>Correct</th></tr>${bad.map(x=>`<tr><td>${x.q.odd?'Odd one out: '+x.q.odd.map(o=>esc(o.en)).join(', '):x.q.p}</td><td>${esc(x.given)||'–'}</td><td>${x.q.odd?esc(x.q.w.en)+' ('+esc(x.q.w.category)+')':esc(x.q.a.join(' / '))}</td></tr>`).join('')}</table></div>`:'<p>Perfect round.</p>'}
+ <div class="row"><button class="btn pri" data-a="start" data-m="${S.m}">Again</button><button class="btn" data-a="go" data-v="home">Back to practice</button></div></div>`}
+
+/* all words */
+function words(){app.innerHTML=`<input id="q-search" placeholder="Search English, German or category" value="${esc(S.q)}"><div class="row">${['All',...CATS].map(c=>`<button class="btn ${S.cat==c?'on':''}" data-a="cat" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div><div id="list" style="margin-top:14px"></div>`;list()}
+function list(){const q=S.q.toLowerCase().trim(),r=VOCAB_DATA.filter(w=>(S.cat=='All'||w.category==S.cat)&&(!q||[w.en,w.category,...w.de].join(' ').toLowerCase().includes(q)));
+ $('#list').innerHTML=`<p class="mu">${r.length} words</p>`+r.map(w=>{const[s,a]=status(w.id);return`<div class="card"><div class="meta"><b style="font-size:17px;color:var(--tx)">${esc(w.en)}</b><span><span class="tag">${w.pos}</span> <span class="tag ${s}">${s}${a?' · '+a+'%':''}</span></span></div><div>${esc(w.de.join(' / '))}</div><div class="mu" style="margin:4px 0 8px">${esc(filled(w))}</div><span class="tag">${esc(w.category)}</span></div>`}).join('')}
+
+/* stats */
+const hardList=()=>{const f=w=>{const p=gp(w.id);return p.wrong/(p.correct+p.wrong)};return VOCAB_DATA.filter(w=>gp(w.id).wrong>0).sort((a,b)=>f(b)-f(a)||gp(b.id).wrong-gp(a.id).wrong)};
+function stats(){let rev=0,mast=0,c=0,x=0;VOCAB_DATA.forEach(w=>{const p=gp(w.id);c+=p.correct;x+=p.wrong;if(p.correct+p.wrong)rev++;if(status(w.id)[0]=='Mastered')mast++});
+ const T=VOCAB_DATA.length,hard=hardList();
+ app.innerHTML=`${S.msg?`<div class="fb ok" style="margin:0 0 12px">${esc(S.msg)}</div>`:''}<div class="tiles"><div class="card"><b>${Math.round(mast/T*100)}%</b><span class="mu">Mastery</span></div><div class="card"><b>${rev} / ${T}</b><span class="mu">Words reviewed</span></div><div class="card"><b>${c+x?Math.round(c/(c+x)*100)+'%':'–'}</b><span class="mu">Accuracy</span></div></div>
+ <div class="card"><div class="meta"><b style="font-size:17px;color:var(--tx)">Hardest words</b><button class="btn pri" data-a="struggle" ${hard.length?'':'disabled'}>Practice Struggle Words</button></div>
+ ${hard.length?hard.slice(0,10).map(w=>{const p=gp(w.id);return`<div class="li"><span><b>${esc(w.en)}</b><br><span class="mu">${esc(w.de.join(' / '))}</span></span><span class="mu">${p.wrong} wrong of ${p.correct+p.wrong} · ${Math.round(p.wrong/(p.correct+p.wrong)*100)}%</span></div>`}).join(''):'<p class="mu">No mistakes yet. Start practicing and your hardest words will show up here.</p>'}</div>
+ <div class="row"><button class="btn" data-a="export">Export Progress (JSON)</button><button class="btn" data-a="import">Import Progress (JSON)</button><button class="btn" data-a="reset">${S.rc?'Click again to confirm reset':'Reset progress'}</button></div>`;S.msg=''}
+
+/* actions */
+const act={
+ go(d){S.view=d.v;S.rc=0;S.msg='';render();scrollTo(0,0)},
+ theme(){TH=TH=='dark'?'light':'dark';sv('vt_theme',TH);render()},
+ start(d){d.m=='fc'?startFC(VOCAB_DATA):startQuiz(d.m)},
+ reveal(){S.fc.shown=true;render()},
+ dir(){S.fc.rev=!S.fc.rev;render()},
+ rate(d){const F=S.fc;if(!F.shown)return;const id=F.q.shift(),ok=d.ok=='1';rec(id,ok);F.n++;
+  if(ok){if(gp(id).streak<3)F.q.splice(Math.min(F.q.length,3+gp(id).streak*4),0,id)}else F.q.splice(Math.min(F.q.length,3+(Math.random()*3|0)),0,id);
+  F.shown=false;render()},
+ check(){if(!S.fb)submit()},
+ pick(d){if(!S.fb)submit(+d.id)},
+ next(){S.i++;S.fb=null;render()},
+ cat(d){S.cat=d.c;words()},
+ struggle(){startFC(hardList())},
+ export(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,progress:P},null,1)],{type:'application/json'}));a.download='vocab-progress.json';a.click();S.msg='Progress exported.';render()},
+ import(){$('#file').click()},
+ reset(){if(S.rc){P={};sv('vt_prog',P);S.rc=0;S.msg='Progress reset.'}else S.rc=1;render()}
+};
+/* ---------- vocab links, popover, pronunciation ---------- */
+const TERM={},clean=s=>s.replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();
+VOCAB_DATA.forEach(w=>{const t=[w.cloze_answer];
+ if(/\b(sb|sth)\b/.test(w.en)){if(w.forms&&w.forms.base)t.push(w.forms.base)}else w.en.split('|').forEach(p=>t.push(clean(p).replace(/^to /,'')));
+ t.forEach(x=>{x=x.toLowerCase();if(x&&!TERM[x])TERM[x]=w.id})});
+const RX=new RegExp('(?<!\\p{L})('+Object.keys(TERM).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')(?!\\p{L})','giu');
+function link(root){const tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),ns=[];
+ for(let n;n=tw.nextNode();)if(!n.parentElement.closest('button,input,textarea,.vw,[data-nolink],#pop')&&/\S/.test(n.nodeValue)){RX.lastIndex=0;if(RX.test(n.nodeValue))ns.push(n)}
+ ns.forEach(n=>{const t=n.nodeValue,f=document.createDocumentFragment();let i=0,m;RX.lastIndex=0;
+  while(m=RX.exec(t)){f.append(t.slice(i,m.index));const s=document.createElement('span');s.className='vw';s.dataset.id=TERM[m[0].toLowerCase()];s.textContent=m[0];f.append(s);i=m.index+m[0].length}
+  f.append(t.slice(i));n.replaceWith(f)})}
+const speakText=w=>clean(w.en.split('|')[0]).replace(/^to /,'').replace(/\bsb\b/g,'somebody').replace(/\bsth\b/g,'something').trim();
+function say(t){if(!('speechSynthesis' in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=speechSynthesis.getVoices();
+ u.lang='en-GB';u.rate=.85;u.voice=v.find(x=>x.lang=='en-GB'||x.lang=='en_GB')||v.find(x=>/^en/i.test(x.lang))||null;speechSynthesis.speak(u)}
+const pop=document.createElement('div');pop.id='pop';document.body.append(pop);
+const closePop=()=>{pop.style.display='none'};
+function openPop(el){const w=byId[el.dataset.id],d=DEFS[w.id],u='https://www.oxfordlearnersdictionaries.com/search/english/?q='+encodeURIComponent(speakText(w));
+ pop.innerHTML=`<div class="ph"><b>${esc(cleanEn(w))}</b><button class="spk" data-a="say" data-t="${esc(speakText(w))}" aria-label="Pronounce"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 8v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button><span class="tag">${esc(w.pos)}</span></div>
+ <p class="pd">${esc(d[0])}</p><p class="mu">${esc(w.de.join(' / '))}</p>${S.view=='quiz'&&!S.fb?'':`<p class="ex">${esc(filled(w))}</p>`}<a href="${u}" target="_blank" rel="noopener">Oxford Learner's Dictionaries ↗</a>`;
+ pop.style.display='block';const r=el.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;
+ pop.style.left=Math.max(12,Math.min(r.left,innerWidth-pw-12))+'px';pop.style.top=(r.bottom+ph+16<innerHeight?r.bottom+8:Math.max(12,r.top-ph-8))+'px'}
+act.say=d=>say(d.t);
+addEventListener('scroll',closePop,{passive:true});
+document.addEventListener('click',e=>{const v=e.target.closest('.vw');if(v){openPop(v);return}if(!e.target.closest('#pop'))closePop();const b=e.target.closest('[data-a]');if(b&&!b.disabled)act[b.dataset.a](b.dataset)});
+document.addEventListener('input',e=>{if(e.target.id=='q-search'){S.q=e.target.value;list()}});
+document.addEventListener('change',e=>{if(e.target.id=='hint'){S.hint=e.target.checked;$('#hp').hidden=!S.hint}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closePop();if(S.k&&!e.ctrlKey&&!e.metaKey&&!e.altKey)S.k(e)});
+$('#file').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const j=JSON.parse(t),o=j.progress||j;let n=0;for(const k in o)if(byId[k]){const p=o[k];P[k]={correct:+p.correct||0,wrong:+p.wrong||0,streak:+p.streak||0,weight:+p.weight||1};n++}sv('vt_prog',P);S.msg='Imported progress for '+n+' words.'}catch(x){S.msg='Import failed: invalid file.'}S.view='stats';render()});e.target.value=''};
+const OB=new MutationObserver(()=>{OB.disconnect();link(app);OB.observe(app,{childList:true,subtree:true})});OB.observe(app,{childList:true,subtree:true});
+render();
+</script></body></html>
