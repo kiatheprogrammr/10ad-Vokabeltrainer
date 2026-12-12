@@ -46,6 +46,19 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--bd);vertical-ali
 .spk:active{transform:translateY(2px);border-bottom-width:2px}.spk svg{width:20px;height:20px;fill:currentColor}
 #pop p{margin:6px 0}#pop .pd{font-size:16px}#pop .ex{font-style:italic;color:var(--mu);font-size:14px}
 #pop a{color:var(--pr);font-size:13px;font-weight:600;text-decoration:none}
+.lvcode{font-size:72px;font-weight:800;letter-spacing:.18em;line-height:1.1;color:var(--pr);margin:4px 0 8px;padding-left:.18em}
+.lvc{font-size:34px;font-weight:700;letter-spacing:.3em;text-align:center;text-transform:uppercase}
+.lvo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.lva{font:inherit;font-weight:700;font-size:20px;color:#fff;border:0;border-radius:14px;padding:20px 14px;min-height:88px;display:flex;gap:12px;align-items:center;text-align:left;word-break:break-word}
+button.lva{cursor:pointer}button.lva:disabled{opacity:.4;cursor:default}button.lva.pick{opacity:1;outline:3px solid var(--tx);outline-offset:2px}
+.lva i{font-style:normal;font-size:15px;opacity:.8}
+.lva.c0,.lvb i.c0{background:#2563EB}.lva.c1,.lvb i.c1{background:#B45309}.lva.c2,.lvb i.c2{background:#15803D}.lva.c3,.lvb i.c3{background:#7E22CE}
+.lvb{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:14px}.lvb .bar{flex:1;margin:0;height:14px}.lvb>span:first-child{width:22px;font-weight:700}.lvb>span:last-child{width:70px;text-align:right}
+.lvb.no{opacity:.45}
+.pod{display:flex;gap:10px;align-items:flex-end;justify-content:center;margin:18px 0}
+.pod>div{flex:1;max-width:200px;text-align:center;background:var(--soft);border:1px solid var(--bd);border-radius:14px 14px 0 0;padding:12px 8px;word-break:break-word}
+.pod b{display:block;font-size:18px}.pod span{color:var(--mu)}.pod .p0{padding:36px 8px;border-color:var(--pr)}.pod .p1{padding:22px 8px}
+@media(max-width:520px){.lvcode{font-size:56px}.lva{font-size:17px;min-height:76px;padding:14px 10px}}
 @media(max-width:520px){.opts{grid-template-columns:1fr}.big{font-size:24px}}
 </style></head><body>
 <div class="wrap"><header><h1>Vocabulary Trainer</h1><nav id="nav"></nav></header><main id="app"></main></div>
@@ -148,8 +161,8 @@ const MODES=[['fc','Karteikärtchen','Spaced-repetition flashcards'],['cloze','C
 /* ---------- state & render ---------- */
 let S={view:'home',q:'',cat:'All',k:null,msg:'',rc:0};
 function render(){S.k=null;document.documentElement.dataset.theme=TH;
- $('#nav').innerHTML=[['home','Practice'],['words','All Words'],['stats','Stats']].map(([v,l])=>`<button class="btn ${S.view==v||(v=='home'&&['quiz','fc'].includes(S.view))?'on':''}" data-a="go" data-v="${v}">${l}</button>`).join('')+`<button class="btn" data-a="theme">${TH=='dark'?'Light mode':'Dark mode'}</button>`;
- ({home,words,stats,quiz,fc})[S.view]()}
+ $('#nav').innerHTML=[['home','Practice'],['words','All Words'],['stats','Stats'],['live','Live Class']].map(([v,l])=>`<button class="btn ${S.view==v||(v=='home'&&['quiz','fc'].includes(S.view))?'on':''}" data-a="go" data-v="${v}">${l}</button>`).join('')+`<button class="btn" data-a="theme">${TH=='dark'?'Light mode':'Dark mode'}</button>`;
+ ({home,words,stats,quiz,fc,live})[S.view]()}
 function home(){app.innerHTML=`<div class="grid">${MODES.map(m=>`<button class="card mode" data-a="start" data-m="${m[0]}"><b>${m[1]}</b><span>${m[2]}</span></button>`).join('')}</div><p class="mu">${VOCAB_DATA.length} words · Tap a dotted word for its Oxford definition and pronunciation · Space reveals a card · 1 / 2 rate it · Enter submits or continues</p>`}
 
 /* flashcards */
@@ -218,6 +231,163 @@ const act={
  import(){$('#file').click()},
  reset(){if(S.rc){P={};sv('vt_prog',P);S.rc=0;S.msg='Progress reset.'}else S.rc=1;render()}
 };
+/* ---------- Live Class Quiz (Trystero, peer-to-peer, no backend) ----------
+   roles({selfAsAdmin}) appends the host's userId to the game room id ("<id>~<userId>"), so a bare 2-letter code
+   cannot address it. Guests meet the host in a plain lobby room (10ad-vt-<CODE>), read the host's verified userId
+   from its announcement, then join the host-owned game room (10ad-vt-<CODE>-g~<userId>). Only the host can write
+   game state; players can only send answers, which the host validates and scores. */
+const LV_LIB='https://esm.sh/trystero@0.27.0',LV_NS='10ad-vt',LV_T=15,LV_MODES=[['mixed','Mixed'],['cloze','Cloze'],['odd','Odd One Out'],['syn','Synonyms']];
+let LV={ph:'pick',cfg:{n:10,m:'mixed',auto:false},in:{code:'',nick:ld('vt_nick','')},msg:'',load:()=>LV.lib||(LV.lib=import(LV_LIB).catch(e=>{LV.lib=null;throw e}))};
+const lvId=c=>LV_NS+'-'+c,lvRef=()=>{if(S.view=='live')render()},lvCode=()=>{const r=crypto.getRandomValues(new Uint8Array(2));return String.fromCharCode(65+r[0]%26,65+r[1]%26)},
+ lvTop=s=>Object.entries(s).map(([u,x])=>[x.n,x.s,u]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),
+ lvW=(t0,T)=>Math.max(0,100-(performance.now()-t0)/(T*10)),
+ lvSet=s=>LV.h.game.set(s).catch(e=>{LV.msg=String(e&&e.message||e);lvRef()}),
+ lvMsg=()=>LV.msg?`<p class="mu">${esc(LV.msg)}</p>`:'';
+async function lvLeave(){clearInterval(LV.tick);clearInterval(LV.hi);clearTimeout(LV.nx);clearTimeout(LV.jt);clearTimeout(LV.jt0);
+ const rs=[LV.lobby,LV.room];LV.lobby=LV.room=null;for(const r of rs)if(r)try{await r.leave()}catch(e){}}
+async function lvReset(){await lvLeave();LV={ph:'pick',cfg:LV.cfg,in:LV.in,msg:'',load:LV.load,lib:LV.lib}}
+async function lvFail(m,ph){await lvLeave();LV.h=LV.p=LV.g=null;LV.ph=ph||'pick';LV.msg=m;lvRef()}
+const LV_OFFLINE='Live mode could not load its library. It needs an internet connection.';
+
+/* ---- host ---- */
+async function lvHost(){
+ await lvLeave();LV.ph='hostui';LV.msg='';const h=LV.h={p:'wait',pl:{},sc:{},miss:{},seen:{},code:''};lvRef();
+ let T;try{T=await LV.load()}catch(e){return lvFail(LV_OFFLINE)}
+ let code,lobby,hello;
+ for(let k=0;k<6&&!lobby;k++){const c=lvCode(),l=T.joinRoom({appId:LV_NS},lvId(c)),hl=l.makeAction('hello');let busy=false;
+  hl.onMessage(()=>{busy=true});await new Promise(r=>setTimeout(r,2500));
+  if(LV.h!==h){try{await l.leave()}catch(e){}return}
+  if(busy){try{await l.leave()}catch(e){}}else{code=c;lobby=l;hello=hl}}
+ if(!lobby)return lvFail('No free room code found. Try again.');
+ LV.lobby=lobby;h.code=code;
+ const room=T.joinRoom({appId:LV_NS,use:[T.roles({selfAsAdmin:true})]},lvId(code)+'-g');LV.room=room;
+ room.onError(e=>{LV.msg=e.message||e.code;lvRef()});
+ await room.ready;const me=(await room.getSelf()).userId;if(LV.h!==h){try{await room.leave()}catch(e){}return}
+ h.me=me;h.game=room.makeState('game',{p:'lobby'});h.prof=room.makeUserState('p',null);
+ room.makeAction('ans').onMessage((d,c)=>lvAnswer(c.userId,d));
+ const sync=()=>{const u=room.getUsers(),pl={};for(const id in u)if(id!=me){const p=h.prof.get(id);if(p&&p.n)pl[id]=String(p.n).slice(0,14)}h.pl=pl;if(h.p=='lobby')lvRef();else if(h.p=='q')lvTick()};
+ room.onUserJoin(sync);room.onUserLeave(sync);h.prof.onChange(sync);
+ const hi=()=>{try{hello.send({v:1}).catch(()=>{})}catch(e){}};hi();LV.hi=setInterval(hi,2000);
+ h.p='lobby';lvSet({p:'lobby'});sync();lvRef()}
+const lvQ=(w,m)=>{const q=(m=='mixed'?shuf(['cloze','odd','syn']):[m]).map(k=>B[k](w)).find(Boolean)||qC(w);
+ if(q.odd)return{k:'mc',mode:q.mode,w:q.w,o:q.odd.map(x=>x.en),c:q.odd.findIndex(x=>x.id==q.imp)};
+ const cl=q.mode=='Cloze';return{k:'t',mode:q.mode,w:q.w,a:q.a,pa:cl?q.w.cloze:(q.a===q.w.synonyms?'Give a synonym for':'Give an opposite of'),pb:cl?'':q.w.en,hint:q.hint||''}};
+function lvNew(bonus){const h=LV.h,{n,m}=LV.cfg;let qs;
+ if(bonus)qs=h.weak.map(x=>byId[x.id]).filter(Boolean).map(w=>lvQ(w,'mixed'));
+ else{const ks=m=='mixed'?['cloze','odd','syn']:[m],pool=VOCAB_DATA.filter(w=>ks.some(k=>B[k](w)));qs=shuf(pool).slice(0,n).map(w=>lvQ(w,m))}
+ if(!qs.length||!Object.keys(h.pl).length)return;
+ Object.assign(h,{qs,i:0,sc:{},miss:{},seen:{},bonus:bonus?1:0,auto:LV.cfg.auto});lvAsk()}
+function lvAsk(){const h=LV.h,q=h.qs[h.i];h.an={};h.p='q';h.t0=performance.now();
+ lvSet(Object.assign({p:'q',i:h.i,n:h.qs.length,t:LV_T,k:q.k,m:q.mode,bonus:h.bonus},q.k=='mc'?{o:q.o}:{a:q.pa,b:q.pb,h:q.hint}));
+ clearInterval(LV.tick);LV.tick=setInterval(lvTick,250);lvRef()}
+function lvAnswer(uid,d){const h=LV.h;if(!h||h.p!='q'||!d||d.i!==h.i||h.an[uid]||!h.pl[uid])return;const q=h.qs[h.i];let ok,v;
+ if(q.k=='mc'){v=d.v;if(!Number.isInteger(v)||v<0||v>=q.o.length)return;ok=v==q.c}
+ else{v=String(d.v==null?'':d.v).slice(0,60);if(!v.trim())return;ok=chk({a:q.a,w:q.w,mode:q.mode},v).ok}
+ h.an[uid]={v,ok,t:(performance.now()-h.t0)/1000};lvTick()}
+function lvTick(){const h=LV.h;if(!h||h.p!='q')return;const rem=Math.max(0,LV_T-(performance.now()-h.t0)/1000),np=Object.keys(h.pl).length,na=Object.keys(h.an).filter(u=>h.pl[u]).length;
+ const b=$('#lv-bar'),n=$('#lv-n'),s=$('#lv-s');if(b)b.style.width=rem/LV_T*100+'%';if(n)n.textContent=na+' / '+np+' answered';if(s)s.textContent=Math.ceil(rem)+' s';
+ if(rem<=0||(np&&na>=np))lvReveal()}
+function lvReveal(){const h=LV.h;if(!h||h.p!='q')return;h.p='r';clearInterval(LV.tick);const q=h.qs[h.i],res={},ids=Object.keys(h.pl);
+ h.seen[q.w.id]=(h.seen[q.w.id]||0)+ids.length;
+ for(const u of ids){const s=h.sc[u]||(h.sc[u]={n:'',s:0,st:0,c:0}),a=h.an[u];s.n=h.pl[u];let pts=0;
+  if(a&&a.ok){pts=Math.round(500+500*Math.max(0,LV_T-a.t)/LV_T)+Math.min(s.st,5)*50;s.s+=pts;s.st++;s.c++}else{s.st=0;h.miss[q.w.id]=(h.miss[q.w.id]||0)+1}
+  res[u]=[a?(a.ok?1:0):2,pts,s.s,s.st]}
+ lvTop(h.sc).forEach((t,i)=>{if(res[t[2]])res[t[2]].push(i+1)});
+ const as=Object.entries(h.an).filter(([u])=>h.pl[u]).map(x=>x[1]);let bd;
+ if(q.k=='mc')bd=q.o.map((_,j)=>as.filter(a=>a.v===j).length);
+ else{const wr={};as.filter(a=>!a.ok).forEach(a=>{const k=norm(a.v);wr[k]=(wr[k]||0)+1});bd=Object.entries(wr).sort((a,b)=>b[1]-a[1]).slice(0,4)}
+ h.rv={k:q.k,c:q.k=='mc'?q.c:-1,o:q.o||[],a:q.k=='mc'?[q.o[q.c]]:q.a.slice(0,3),ex:filled(q.w),de:q.w.de.join(' / '),en:q.w.en,
+  ok:as.filter(a=>a.ok).length,no:as.filter(a=>!a.ok).length,na:ids.length-as.length,bd,top:lvTop(h.sc).slice(0,5)};
+ h.res=res;lvSet(Object.assign({p:'r',i:h.i,n:h.qs.length,bonus:h.bonus,res},h.rv));
+ if(h.auto)LV.nx=setTimeout(lvNext,8000);lvRef()}
+function lvNext(){const h=LV.h;if(!h||h.p!='r')return;clearTimeout(LV.nx);h.i++;h.i>=h.qs.length?lvEnd():lvAsk()}
+function lvEnd(){const h=LV.h,top=lvTop(h.sc),rk={};top.forEach((t,i)=>rk[t[2]]=[i+1,t[1]]);h.p='end';
+ h.weak=Object.entries(h.miss).map(([id,m])=>({id,m,s:h.seen[id]||m})).sort((a,b)=>b.m-a.m||b.m/b.s-a.m/a.s).slice(0,5);
+ h.fin={pod:top.slice(0,3),top:top.slice(0,5)};lvSet({p:'end',bonus:h.bonus,pod:h.fin.pod,top:h.fin.top,rk});lvRef()}
+
+/* ---- player ---- */
+async function lvJoin(){
+ const code=(LV.in.code||'').toUpperCase(),nick=(LV.in.nick||'').trim().slice(0,14);
+ if(!/^[A-Z]{2}$/.test(code)){LV.msg='Enter the 2-letter room code.';return render()}
+ if(!nick){LV.msg='Enter a nickname.';return render()}
+ sv('vt_nick',nick);await lvLeave();LV.ph='play';LV.g=null;LV.msg='';const p=LV.p={code,nick,st:'find'};render();
+ let T;try{T=await LV.load()}catch(e){return lvFail(LV_OFFLINE,'joinui')}
+ if(LV.p!==p)return;
+ const lobby=T.joinRoom({appId:LV_NS},lvId(code)),hosts=new Set();let found=false;LV.lobby=lobby;
+ lobby.makeAction('hello').onMessage((d,c)=>{hosts.add(c.userId);if(found)return;found=true;clearTimeout(LV.jt0);
+  LV.jt=setTimeout(()=>{if(LV.p!==p)return;if(hosts.size>1)return lvFail('Code '+code+' is used by more than one host. Ask for a new code.','joinui');lvEnter(T,p,[...hosts][0])},1600)});
+ LV.jt0=setTimeout(()=>{if(LV.p===p&&!found)lvFail('No room '+code+' found. Check the code and that the host has opened the room.','joinui')},15000)}
+async function lvEnter(T,p,host){
+ try{await LV.lobby.leave()}catch(e){}LV.lobby=null;
+ const room=T.joinRoom({appId:LV_NS,use:[T.roles()]},lvId(p.code)+'-g~'+host);LV.room=room;p.host=host;
+ room.onError(e=>{LV.msg=e.message||e.code;lvRef()});
+ const game=room.makeState('game',{p:'lobby'}),prof=room.makeUserState('p',null);p.ans=room.makeAction('ans');
+ await room.ready;if(LV.p!==p)return;p.uid=(await room.getSelf()).userId;
+ prof.set({n:p.nick}).catch(()=>{});
+ room.onUserLeave(({userId})=>{if(userId==host){LV.msg='Host disconnected. Waiting for the host to come back…';lvRef()}});
+ room.onUserJoin(({userId})=>{if(userId==host&&LV.msg.startsWith('Host disc')){LV.msg='';lvRef()}});
+ game.onChange(v=>lvGame(v),{replay:true});p.st='in';lvRef()}
+function lvGame(v){const p=LV.p;if(!p||!v||typeof v!='object')return;const key=JSON.stringify(v);if(key==p.gk)return;p.gk=key;LV.g=v;clearInterval(LV.tick);
+ if(v.p=='q'){p.done=false;p.v=null;p.t0=performance.now();const T=+v.t||LV_T;
+  LV.tick=setInterval(()=>{const b=$('#lv-bar'),s=$('#lv-s');if(b)b.style.width=lvW(p.t0,T)+'%';if(s)s.textContent=Math.ceil(Math.max(0,T-(performance.now()-p.t0)/1000))+' s'},250)}
+ lvRef()}
+function lvSend(v){const p=LV.p,g=LV.g;if(!p||!g||g.p!='q'||p.done)return;
+ if(typeof v=='string'){if(!v.trim())return;v=v.slice(0,60)}else if(!(Number.isInteger(v)&&v>=0&&v<(g.o||[]).length))return;
+ p.done=true;p.v=v;p.ans.send({i:g.i,v},{target:p.host}).catch(e=>{p.done=false;LV.msg='Could not send answer: '+(e&&e.message||e);lvRef()});lvRef()}
+
+/* ---- views ---- */
+const lvLi=(t,me,res)=>t.map((x,i)=>`<div class="li"><span>${i+1}. ${esc(x[0])}${x[2]==me?' <span class="tag">you</span>':''}</span><b>${+x[1]}${res&&res[x[2]]&&res[x[2]][1]?' <span class="mu">+'+res[x[2]][1]+'</span>':''}</b></div>`).join('');
+const lvPod=pod=>`<div class="pod">${[1,0,2].filter(i=>pod[i]).map(i=>`<div class="p${i}"><div class="mu">${['1st','2nd','3rd'][i]}</div><b>${esc(pod[i][0])}</b><span>${+pod[i][1]}</span></div>`).join('')}</div>`;
+const lvOdd='<p class="q">Which word does <b>not</b> belong with the others?</p>';
+const lvBd=r=>r.k=='mc'?r.o.map((t,j)=>{const n=+r.bd[j]||0,tot=Math.max(1,r.ok+r.no);return`<div class="lvb ${j==r.c?'':'no'}"><span>${j+1}</span><div class="bar"><i class="c${j}" style="width:${n/tot*100}%"></i></div><span>${n}${j==r.c?' ✓':''}</span></div>`}).join('')
+ :`<p>${r.ok} correct · ${r.no} wrong · ${r.na} no answer</p>${r.bd.length?'<p class="mu">Common wrong answers: '+r.bd.map(x=>esc(x[0])+' ('+x[1]+')').join(', ')+'</p>':''}`;
+function lvPickH(){return`<div class="grid"><button class="card mode" data-a="lvhost"><b>Host Game</b><span>Show a 2-letter code and run the quiz on the big screen</span></button><button class="card mode" data-a="lvjoinui"><b>Join Game</b><span>Enter the code and a nickname</span></button></div>${lvMsg()}<p class="mu">Live Class Quiz needs an internet connection and works peer-to-peer between browsers, with no server or account. Solo modes work offline as before.</p>`}
+function lvJoinH(){return`<div class="card"><p class="q">Join a game</p><label class="sw">Room code</label><input id="lv-code" class="lvc" maxlength="2" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="KX" value="${esc(LV.in.code)}"><label class="sw" style="margin-top:12px">Nickname</label><input id="lv-nick" maxlength="14" autocomplete="off" placeholder="Your name" value="${esc(LV.in.nick)}">${lvMsg()}<div class="row"><button class="btn pri" data-a="lvjoin">Join (Enter)</button><button class="btn" data-a="lvback">Back</button></div></div>`}
+function lvHostH(){const h=LV.h,c=LV.cfg;
+ if(h.p=='wait')return`<div class="card"><p class="q">Creating your room…</p><p class="mu">Finding a free 2-letter code. This takes a few seconds.</p>${lvMsg()}<div class="row"><button class="btn" data-a="lvclose">Cancel</button></div></div>`;
+ if(h.p=='lobby'){const nm=Object.values(h.pl).sort();return`<div class="card" style="text-align:center"><div class="mu">Room code</div><div class="lvcode">${esc(h.code)}</div><p class="mu">Students: open this page, choose Live Class, then Join Game and enter the code.</p></div>
+ <div class="card"><div class="meta"><span>Players · ${nm.length}</span></div>${nm.length?`<div class="row" style="margin-top:0">${nm.map(n=>`<span class="tag">${esc(n)}</span>`).join('')}</div>`:'<p class="mu">Waiting for students to join…</p>'}</div>
+ <div class="card"><div class="meta"><span>Questions</span></div><div class="row" style="margin-top:0">${[10,15,20].map(n=>`<button class="btn ${c.n==n?'on':''}" data-a="lvcfg" data-n="${n}">${n}</button>`).join('')}</div>
+ <div class="meta" style="margin-top:14px"><span>Mode</span></div><div class="row" style="margin-top:0">${LV_MODES.map(([k,l])=>`<button class="btn ${c.m==k?'on':''}" data-a="lvcfg" data-m="${k}">${l}</button>`).join('')}</div>
+ <label class="sw" style="margin-top:14px"><input type="checkbox" id="lv-auto" ${c.auto?'checked':''}>Auto-advance 8 s after each result</label>
+ <div class="row"><button class="btn pri" data-a="lvstart" ${nm.length?'':'disabled'}>Start game</button><button class="btn" data-a="lvclose">Close room</button></div>${lvMsg()}</div>`}
+ if(h.p=='q'){const q=h.qs[h.i];return`<div class="card"><div class="meta"><span>${h.bonus?'Bonus · ':''}Question ${h.i+1} / ${h.qs.length}</span><span class="tag">${esc(q.mode)}</span></div><div class="bar"><i id="lv-bar" style="width:${lvW(h.t0,LV_T)}%"></i></div>
+ ${q.k=='mc'?lvOdd+`<div class="lvo">${q.o.map((t,j)=>`<div class="lva c${j}"><i>${j+1}</i>${esc(t)}</div>`).join('')}</div>`:`<p class="q big">${esc(q.pa)}${q.pb?' <b>'+esc(q.pb)+'</b>':''}</p>${q.hint?'<p class="mu">'+esc(q.hint)+'</p>':''}`}
+ <div class="meta" style="margin-top:14px"><span id="lv-n">0 / ${Object.keys(h.pl).length} answered</span><span id="lv-s">${LV_T} s</span></div><div class="row"><button class="btn" data-a="lvskip">End question now</button></div></div>`}
+ if(h.p=='r'){const r=h.rv,last=h.i+1>=h.qs.length;return`<div class="card"><div class="meta"><span>Question ${h.i+1} / ${h.qs.length} · results</span></div><p class="q">Answer: <b>${esc(r.a.join(' / '))}</b></p><p class="mu">${esc(r.en)} = ${esc(r.de)}</p><p class="mu">${esc(r.ex)}</p>${lvBd(r)}</div>
+ <div class="card"><div class="meta"><span>Top 5</span></div>${lvLi(r.top,null,h.res)}</div><div class="row"><button class="btn pri" data-a="lvnext">${last?'Final results':'Next question'} (Enter)</button><button class="btn" data-a="lvclose">Close room</button></div>`}
+ const f=h.fin,W=h.weak.map(x=>{const w=byId[x.id];return w?`<div class="li"><span>${esc(cleanEn(w))} <span class="mu">${esc(w.de.join(' / '))}</span></span><b>${x.m} / ${x.s}</b></div>`:''}).join('');
+ return`<div class="card"><div class="meta"><span>${h.bonus?'Bonus round':'Final results'}</span></div>${lvPod(f.pod)}<div class="meta"><span>Top 5</span></div>${lvLi(f.top)}</div>
+ <div class="card"><div class="meta"><span>Most missed words (misses / answers)</span></div>${W||'<p class="mu">No misses.</p>'}</div>
+ <div class="row"><button class="btn pri" data-a="lvbonus" ${h.weak.length?'':'disabled'}>Drill Class Weakest Words</button><button class="btn" data-a="lvagain">New game</button><button class="btn" data-a="lvclose">Close room</button></div>`}
+function lvPlayH(){const p=LV.p,g=LV.g,back='<div class="row"><button class="btn" data-a="lvback">Leave</button></div>';
+ if(p.st!='in'||!g)return`<div class="card"><p class="q">Looking for room ${esc(p.code)}…</p><p class="mu">${lvMsg()||'Connecting to the host.'}</p>${back}</div>`;
+ if(g.p=='q'){const T=+g.t||LV_T;return`<div class="card"><div class="meta"><span>${g.bonus?'Bonus · ':''}Question ${+g.i+1} / ${+g.n}</span><span class="tag">${esc(g.m)}</span></div><div class="bar"><i id="lv-bar" style="width:${lvW(p.t0,T)}%"></i></div>
+ ${g.k=='mc'?lvOdd+`<div class="lvo">${g.o.map((t,j)=>`<button class="lva c${j} ${p.done&&p.v===j?'pick':''}" data-a="lvpick" data-v="${j}" ${p.done?'disabled':''}><i>${j+1}</i>${esc(t)}</button>`).join('')}</div>`
+ :`<p class="q">${esc(g.a)}${g.b?' <b>'+esc(g.b)+'</b>':''}</p>${g.h?'<p class="mu">'+esc(g.h)+'</p>':''}<input id="lv-ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer" ${p.done?'disabled value="'+esc(p.v)+'"':''}>${p.done?'':'<div class="row"><button class="btn pri" data-a="lvsend">Send (Enter)</button></div>'}`}
+ ${p.done?'<p class="mu" style="margin-top:14px">Answer locked in. Waiting for the others…</p>':''}${lvMsg()}<div class="meta" style="margin-top:10px"><span id="lv-s">${T} s</span></div></div>`}
+ if(g.p=='r'){const r=(g.res&&g.res[p.uid])||[2,0,0,0,0],t=['Not quite','Correct','No answer'][r[0]]||'No answer';
+  return`<div class="card" style="text-align:center"><div class="big" style="color:var(${r[0]==1?'--ok':'--no'})">${t}</div>${r[1]?`<p>+${+r[1]} points</p>`:''}<p class="mu">Total ${+r[2]} · rank ${r[4]?+r[4]:'–'} · streak ${+r[3]}</p><p>Answer: <b>${esc((g.a||[]).join(' / '))}</b></p></div>
+  <div class="card"><div class="meta"><span>Top 5</span></div>${lvLi(g.top||[],p.uid,g.res)}</div><p class="mu">Waiting for the host…</p>`}
+ if(g.p=='end'){const r=g.rk&&g.rk[p.uid];return`<div class="card"><div class="meta"><span>${g.bonus?'Bonus round':'Final results'}</span></div>${lvPod(g.pod||[])}${r?`<p style="text-align:center">You finished <b>#${+r[0]}</b> with <b>${+r[1]}</b> points.</p>`:''}<div class="meta"><span>Top 5</span></div>${lvLi(g.top||[],p.uid)}</div>${back}`}
+ if(g.p=='closed')return`<div class="card"><p class="q">The host closed the room.</p>${back}</div>`;
+ return`<div class="card"><p class="q">You're in, ${esc(p.nick)}.</p><p class="mu">Waiting for the host to start the game…</p>${lvMsg()}</div>${back}`}
+function lvKeys(){const g=LV.g,h=LV.h;
+ if(LV.ph=='hostui'&&h)return e=>{if((e.key=='Enter'||e.key==' ')&&h.p=='r'){e.preventDefault();lvNext()}};
+ if(LV.ph=='play'&&g&&LV.p&&g.p=='q')return e=>{if(g.k=='mc'){if(/^[1-4]$/.test(e.key))lvSend(e.key-1)}else if(e.key=='Enter'){e.preventDefault();act.lvsend()}};
+ if(LV.ph=='joinui')return e=>{if(e.key=='Enter'){e.preventDefault();lvJoin()}};
+ return null}
+function live(){let h;try{h=({pick:lvPickH,hostui:lvHostH,joinui:lvJoinH,play:lvPlayH})[LV.ph]()}catch(e){h='<div class="card"><p class="mu">Something went wrong: '+esc(e.message)+'</p><button class="btn" data-a="lvback">Back</button></div>'}
+ app.innerHTML='<div data-nolink>'+h+'</div>';S.k=lvKeys();const a=$('#lv-ans');if(a&&!a.disabled)a.focus();if(LV.ph=='hostui'&&LV.h&&LV.h.p=='q')lvTick()}
+Object.assign(act,{
+ lvhost(){lvHost()},lvjoinui(){LV.ph='joinui';LV.msg='';render()},lvback(){lvReset().then(lvRef)},
+ lvclose(){const g=LV.h&&LV.h.game;(g?g.set({p:'closed'}).catch(()=>{}).then(()=>new Promise(r=>setTimeout(r,400))):Promise.resolve()).then(lvReset).then(lvRef)},
+ lvcfg(d){if(d.n)LV.cfg.n=+d.n;if(d.m)LV.cfg.m=d.m;render()},lvstart(){lvNew(0)},lvbonus(){lvNew(1)},lvskip(){lvReveal()},lvnext(){lvNext()},
+ lvagain(){const h=LV.h;h.p='lobby';h.bonus=0;lvSet({p:'lobby'});render()},
+ lvjoin(){lvJoin()},lvpick(d){lvSend(+d.v)},lvsend(){const i=$('#lv-ans');if(i)lvSend(i.value)}});
+document.addEventListener('input',e=>{const t=e.target;if(t.id=='lv-code'){t.value=t.value.toUpperCase().replace(/[^A-Z]/g,'').slice(0,2);LV.in.code=t.value}else if(t.id=='lv-nick')LV.in.nick=t.value});
+document.addEventListener('change',e=>{if(e.target.id=='lv-auto')LV.cfg.auto=e.target.checked});
+
 /* ---------- vocab links, popover, pronunciation ---------- */
 const TERM={},clean=s=>s.replace(/\(.*?\)/g,'').replace(/\s+/g,' ').trim();
 VOCAB_DATA.forEach(w=>{const t=[w.cloze_answer];
